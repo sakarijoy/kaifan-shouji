@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e9663b"><link rel="icon" type="image/svg+xml" href="assets/brand.svg"><title>开饭手记 · 家庭饮食助手</title><link rel="stylesheet" href="style.css"><script src="seed.js"></script><script src="food-data.js"></script><script src="nutrition.js"></script><script src="planning.js"></script><script src="app.js" defer></script><body><aside><a class="brand" href="#"><img class="brand-icon" src="assets/brand.svg" alt="" width="36" height="36">开饭手记</a><nav id="nav"></nav></aside><main><header><span id="today"></span><div class="header-actions"><span class="save-indicator">本机保存</span><button class="primary" data-action="addLog">记录一餐</button></div></header><div id="app"></div></main><dialog id="modal"><form id="form"><div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" id="close" class="quiet">关闭</button></div><div id="fields"></div><p id="form-error" role="alert"></p><button class="primary" type="submit">保存</button></form></dialog><dialog id="recipe-editor" aria-labelledby="editor-title">
+<form id="recipe-editor-form" novalidate>
+  <div class="editor-header"><span class="editor-emblem" aria-hidden="true"></span><h2 id="editor-title">编辑菜谱</h2><button type="button" class="editor-close" aria-label="关闭菜谱编辑器">×</button></div>
+  <div class="editor-sections" role="group" aria-label="编辑内容">
+    <button type="button" data-panel="basic" aria-controls="edit-basic">基本信息</button>
+    <button type="button" data-panel="ingredients" aria-controls="edit-ingredients">用料</button>
+    <button type="button" data-panel="steps" aria-controls="edit-steps">做法</button>
+  </div>
+  <div class="editor-content">
+    <section id="edit-basic" aria-label="基本信息">
+      <div class="recipe-photo-field">
+        <div id="photo-preview"></div>
+        <div><strong>菜品照片</strong><div class="photo-actions">
+          <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" hidden>
+          <button type="button" id="choose-photo">选择照片</button>
+          <button type="button" class="quiet" id="clear-photo" hidden>移除</button>
+        </div></div>
+      </div>
+      <label class="editor-name">菜名<input name="name" required placeholder="菜谱名称"></label>
+      <div class="editor-pair">
+        <label>整锅份数<span class="editor-measure"><input name="portions" type="number" min="0" step="any" required inputmode="decimal"><span>份</span></span></label>
+        <label>制作耗时<span class="editor-measure"><input name="minutes" type="number" min="0" step="any" required inputmode="decimal"><span>分钟</span></span></label>
+        <label>厨具<input name="equipment" placeholder="如：炒锅"></label>
+        <label>口味<input name="flavor" placeholder="如：清淡"></label>
+      </div>
+    </section>
+    <section id="edit-ingredients" aria-label="用料" hidden>
+      <label>整锅成品净重（克，按克分餐时填写）<input name="cookedGrams" type="number" min="0" step="any" inputmode="decimal"></label><div id="material-groups"></div>
+    </section>
+    <section id="edit-steps" aria-label="做法" hidden>
+      <div id="step-rows"></div><button type="button" class="editor-add" data-add="step">＋ 添加步骤</button>
+    </section>
+  </div>
+  <div class="editor-footer"><span id="editor-error" role="alert"></span><button type="submit" class="primary">保存菜谱</button></div>
+</form></dialog><div id="toast" role="status"></div></body></html>
