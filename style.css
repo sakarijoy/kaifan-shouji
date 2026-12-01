@@ -492,3 +492,8 @@ main > header, #page-heading { flex: none; }
   body > aside { flex: none; }
   main { height: auto; flex: 1; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
+.journal-day + .journal-day { margin-top: 14px; }
+.journal-day h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 18px; margin: 0 0 8px; }
+.journal-day h2 small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.recipe-grid > .empty { grid-column: 1 / -1; }
+.recipe-grid > .empty button { display: block; margin: 8px auto 0; }

@@ -127,6 +127,7 @@ function cookForm(id) {
 
 function logMenuForm() {
   const day=menuDate(), recipes=menuRecipes(), diners=menuDiners();
+  if(!data.members.length) {memberForm(null,logMenuForm);return;}
   if(!diners.length) {dinerForm();return;}
   if(!recipes.length) {toast('请先安排菜单');return;}
   const sideOptions=availableFoods().map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');

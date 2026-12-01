@@ -219,13 +219,14 @@ function render(){
  if(page==='home'){html=homeView()}
  if(page==='detail'){html=recipeDetail(data.recipes.find(r=>r.id===detailId))}
  if(page==='inventory'){html=heading(names.inventory)+`<div class="toolbar"><input id="search" placeholder="搜索食材名称" value="${esc(search)}">${btn('添加食材','addInventory','','primary')}</div><div class="grid">${data.inventory.filter(i=>i.name.includes(search)).map(i=>`<article class="card"><div class="row"><h3>${esc(i.name)}</h3><span class="tag">${esc(i.location)}</span></div><p style="font-size:28px">${i.quantity} <small>${esc(i.unit)}</small></p><p class="muted">${esc(i.state||'状态未填')} · ${esc(i.basis||'数量依据未填')}</p><p>${i.expiry?'包装到期：'+esc(i.expiry):'到期日期未填写'}${i.expiry&&i.expiry<date()?' <span class="tag warn">日期已过，请人工检查</span>':''}</p><div class="toolbar">${btn('编辑','editInventory',i.id)}${btn('删除','deleteInventory',i.id,'quiet danger')}</div></article>`).join('')||empty('没有符合条件的食材')}</div>`}
- if(page==='recipes'){const recipes=rankedRecipes(data.recipes.filter(r=>(r.name+' '+r.ingredients.map(i=>i.name).join(' ')).includes(search))).filter(({r,e})=>(filter!=='safe'||!e.hits.length)&&(filter!=='quick'||Number(r.minutes)<=20)&&(filter!=='mild'||/清淡/.test(r.flavor||'')));html=heading(names.recipes)+menuControls()+`<div class="toolbar"><input id="search" placeholder="搜索菜名或食材" value="${esc(search)}">${btn('新增菜谱','addRecipe','','primary')}</div><div class="category-chips">${[['all','全部家常菜'],['quick','20分钟快手'],['mild','清淡一点'],['safe','避开已知忌口']].map(([v,t])=>'<button data-action="category" data-id="'+v+'" class="'+(filter===v?'selected':'')+'">'+t+'</button>').join('')}</div><div class="grid recipe-grid">${recipes.map(cardRecipe).join('')||empty('暂时没有匹配的菜谱')}</div><section class="card" style="margin-top:20px"><h2>${menuDate()===date()?'今日':esc(menuDate().slice(5))}菜单待购清单</h2><p>${esc(shoppingList())}</p></section>`}
- if(page==='logs'){html=heading(names.logs)+`<div class="toolbar">${btn('记录一餐','addLog','','primary')}${btn('确认各餐是否记全','confirmDay')}</div><div class="card">${data.logs.length?[...data.logs].sort((a,b)=>b.date.localeCompare(a.date)).map(logEntry).join(''):empty('暂无饮食记录')}</div>`}
+ if(page==='recipes'){const recipes=rankedRecipes(data.recipes.filter(r=>(r.name+' '+r.ingredients.map(i=>i.name).join(' ')).includes(search))).filter(({r,e})=>(filter!=='safe'||!e.hits.length)&&(filter!=='quick'||Number(r.minutes)<=20)&&(filter!=='mild'||/清淡/.test(r.flavor||'')));html=heading(names.recipes)+menuControls()+`<div class="toolbar"><input id="search" placeholder="搜索菜名或食材" value="${esc(search)}">${btn('新增菜谱','addRecipe','','primary')}</div><div class="category-chips">${[['all','全部家常菜'],['quick','20分钟快手'],['mild','清淡一点'],['safe','避开已知忌口']].map(([v,t])=>'<button data-action="category" data-id="'+v+'" class="'+(filter===v?'selected':'')+'">'+t+'</button>').join('')}</div><div class="grid recipe-grid">${recipes.map(cardRecipe).join('')||empty(data.recipes.length?'暂时没有匹配的菜谱'+btn('清除搜索和筛选','clearRecipeFilters','','quiet'):'暂无菜谱')}</div><section class="card" style="margin-top:20px"><h2>${menuDate()===date()?'今日':esc(menuDate().slice(5))}菜单待购清单</h2><p>${esc(shoppingList())}</p></section>`}
+ if(page==='logs'){html=journalView()}
  if(page==='report'){html=reportView()}
  if(page==='members'){html=heading('家庭与数据')+`<div class="grid member-list">${data.members.map(memberCard).join('')}</div><div class="toolbar">${btn('添加成员','addMember')}${btn(names.logs,'go','logs')}${btn('冰箱屏预览','go','screen')}${btn('补充食物成分','addFoodEntry')}</div><section class="card"><h2>备份与恢复</h2><p>数据保存在当前浏览器，换设备前请导出备份。</p><div class="toolbar">${btn('导出全部资料','export','','primary')}${btn('导入备份','import')}</div><input type="file" id="backup-file" class="file" accept="application/json,.json"></section>`}
  if(page==='screen'){html=heading('冰箱屏预览')+`<div class="screen"><h2>开饭手记 <small>${date()}</small></h2><div class="grid"><section><h3>今日菜单</h3>${menuRecipes(date()).map(r=>`<p>${esc(r.name)}</p>`).join('')||'<p>今日菜单待安排</p>'}</section><section><h3>家中食材</h3>${data.inventory.slice(0,5).map(i=>`<p>${esc(i.name)} ${i.quantity}${esc(i.unit)}</p>`).join('')||'<p>库存待补充</p>'}</section></div><hr><p>饮食记录 ${data.logs.filter(l=>l.date===date()).length} 条</p></div>`}
  $('#app').innerHTML=html; const title=$("#app > .page-title, #app > .back-link"); $("#page-heading").replaceChildren(...(title ? [title] : [])); document.body.dataset.page=page; $('#home-search')?.addEventListener('submit',e=>{e.preventDefault();const q=new FormData(e.target).get('query');page='recipes';filter='all';search=String(q||'');render();$('#app').scrollTo(0,0)});
  $('#search')?.addEventListener('input',e=>{let pos=e.target.selectionStart;search=e.target.value;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)});
+ $('#journal-member')?.addEventListener('change',e=>{journalMember=e.target.value;render();$('#journal-member')?.focus({preventScroll:true});});
  $('#menu-date')?.addEventListener('change',e=>{if(e.target.value){selectedMenuDate=e.target.value===date()?'':e.target.value;render()}});
  $('#recipe-filter')?.addEventListener('change',e=>{filter=e.target.value;render()});
  $('#nutri-person')?.addEventListener('change',e=>{reportMemberId=e.target.value;render();$('#nutri-person').focus({preventScroll:true})});
@@ -245,9 +246,23 @@ function render(){
  $('#backup-file')?.addEventListener('change',importBackup);
 }
 function field(name,label,value='',options=null,type='text'){if(options)return `<label>${label}<select name="${name}">${options.map(o=>`<option ${o===value?'selected':''} value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`;return `<label>${label}${type==='textarea'?`<textarea name="${name}">${esc(value)}</textarea>`:`<input name="${name}" value="${esc(value)}" type="${type}" ${type==='number'?'min="0" step="any"':''}>`}</label>`}
-let onSave=null;
-function modal(title,fields,fn){$('#dialog-title').textContent=title;$('#fields').innerHTML=fields;$('#form-error').textContent='';onSave=fn;$('#modal').showModal()}
-$('#close').onclick=()=>$('#modal').close();$('#form').onsubmit=e=>{e.preventDefault();try{const next=onSave(Object.fromEntries(new FormData(e.target)))||data;if(save(next)){data=next;$('#modal').close();render();toast('已保存')}}catch(err){$('#form-error').textContent=err.message}};
+let onSave=null, afterSave=null;
+function modal(title,fields,fn,done=null){
+  $('#dialog-title').textContent=title;$('#fields').innerHTML=fields;$('#form-error').textContent='';
+  onSave=fn;afterSave=done;$('#modal').showModal();
+}
+$('#close').onclick=()=>$('#modal').close();
+$('#form').onsubmit=e=>{
+  e.preventDefault();
+  try {
+    const next=onSave(Object.fromEntries(new FormData(e.target)))||data;
+    if(!save(next)) return;
+    data=next;
+    const done=afterSave;
+    $('#modal').close();render();toast('已保存');
+    if(done) done();
+  } catch(err){$('#form-error').textContent=err.message;}
+};
 const requireText=(s,label)=>{if(!String(s||'').trim())throw Error('请填写'+label)};
 const positive=(s,label)=>{if(!Number.isFinite(Number(s))||Number(s)<=0)throw Error(label+'需要大于0')};
 function inventoryForm(id) {
@@ -309,13 +324,31 @@ function readTakeoutItems() {
   });
 }
 
+let journalMember='';
+function journalView() {
+  const selected=data.members.find(m=>m.id===journalMember);
+  const records=data.logs.filter(l=>!selected || l.member===selected.name);
+  const days=new Map();
+  for(const log of records) {
+    if(!days.has(log.date)) days.set(log.date,[]);
+    days.get(log.date).push(log);
+  }
+  const selector=data.members.length>1?`<select id="journal-member" aria-label="筛选饮食记录的成员"><option value="">全家成员</option>${data.members.map(m=>`<option value="${esc(m.id)}" ${m===selected?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:'';
+  const slots=Object.values(mealSlots);
+  const groups=[...days].sort(([a],[b])=>b.localeCompare(a)).map(([day,items])=>{
+    items.sort((a,b)=>slots.indexOf(a.meal)-slots.indexOf(b.meal));
+    return `<section class="card journal-day"><h2>${day===date()?'今天 · ':''}${esc(day)} <small>${items.length} 条</small></h2>${items.map(logEntry).join('')}</section>`;
+  }).join('');
+  return heading(names.logs)+`<div class="toolbar">${selector}${btn('记录一餐','addLog','','primary')}${btn('确认各餐是否记全','confirmDay')}</div>`+
+    (groups||empty(selected?esc(selected.name)+'暂无饮食记录':'暂无饮食记录'));
+}
 function logEntry(log) {
   const multiple=Array.isArray(log.items);
   const foods=multiple ? '<ul class="takeout-summary">'+log.items.map(i=>`<li>${esc(i.food)} <span>${esc(i.quantity)} ${esc(i.unit)}</span></li>`).join('')+'</ul>' : '';
   return `<div class="list-item row"><div><h3>${multiple?'外卖 · '+log.items.length+' 项食物':esc(log.food)}</h3>
     ${multiple?'':'<p class="meal-source-label">'+(mealKinds[mealKind(log)] || '来源未注明')+'</p>'}
     <p>${esc(log.member)} · ${esc(log.meal)}${multiple?'':' · '+esc(log.quantity)+esc(log.unit)}</p>${foods}
-    <small class="muted">${esc(log.date)} · ${esc(log.basis)} ${esc(log.notes||'')}</small></div>
+    <small class="muted">${esc(log.basis)} ${esc(log.notes||'')}</small></div>
     <div>${btn('编辑','editLog',log.id,'quiet')}${btn('删除','deleteLog',log.id,'quiet danger')}</div></div>`;
 }
 
@@ -354,7 +387,7 @@ function logForm(recipe, old = {}, materialIndex=-1) {
   ).join('');
   const inputs = '<fieldset class="meal-kinds"><legend>这餐怎么吃</legend><div>'+sources+'</div></fieldset>'+
     field('date','日期',old.date || date(),null,'date')+
-    '<div class="meal-context">'+field('member','食用者',old.member || (page==='report'?data.members.find(m=>m.id===$('#nutri-person')?.value)?.name:null) || data.members[0]?.name,data.members.map(m=>m.name))+
+    '<div class="meal-context">'+field('member','食用者',old.member || (page==='report'?data.members.find(m=>m.id===$('#nutri-person')?.value)?.name:null) || (page==='logs'?data.members.find(m=>m.id===journalMember)?.name:null) || data.members[0]?.name,data.members.map(m=>m.name))+
     field('meal','餐次',old.meal || '晚餐',['早餐','午餐','晚餐','加餐'])+'</div>'+
     '<fieldset class="meal-fields" id="single-fields"><label><span id="meal-picker-title"></span><select name="source"></select></label>'+
     '<div id="meal-name">'+field('food','菜名或食物名称',old.food || linked?.name || '')+'</div>'+
@@ -742,7 +775,29 @@ editorForm.onsubmit = event => {
     toast('菜谱已保存');
   }
 };
-function memberForm(id){const m=data.members.find(x=>x.id===id)||{};modal(id?'编辑家庭成员':'添加家庭成员',field('name','昵称',m.name)+field('age','年龄',m.age,null,'number')+field('sex','性别',m.sex||'暂不填写',['男','女','暂不填写'])+field('height','身高（厘米，选填）',m.height,null,'number')+field('weight','体重（千克，选填）',m.weight,null,'number')+field('activity','活动水平',m.activity||'轻体力',['轻体力','中体力','重体力','不确定'])+field('goal','饮食目标',m.goal||'均衡饮食')+field('allergy','过敏原（无或不确定请写明）',m.allergy)+field('avoid','忌口（多个以顿号分隔）',m.avoid),v=>{requireText(v.name,'昵称');positive(v.age,'年龄');requireText(v.allergy,'过敏原');requireText(v.avoid,'忌口');if(data.members.some(x=>x.id!==id&&x.name===v.name))throw Error('昵称已存在');const old=m.name;if(id){Object.assign(m,v);data.logs.forEach(l=>{if(l.member===old)l.member=v.name});data.confirmations.forEach(c=>{if(c.member===old)c.member=v.name})}else data.members.push({...v,id:crypto.randomUUID()})})}
+function memberForm(id,done=null) {
+  const m=data.members.find(x=>x.id===id)||{};
+  const fields=field('name','昵称',m.name)+'<details class="extra-fields" '+(id?'open':'')+'><summary>个人资料与饮食偏好（选填）</summary>'+
+    field('age','年龄',m.age,null,'number')+field('sex','性别',m.sex||'暂不填写',['男','女','暂不填写'])+
+    field('height','身高（厘米）',m.height,null,'number')+field('weight','体重（千克）',m.weight,null,'number')+
+    field('activity','活动水平',m.activity||'不确定',['轻体力','中体力','重体力','不确定'])+
+    field('goal','饮食目标',m.goal)+field('allergy','过敏原',m.allergy)+field('avoid','忌口（多个以顿号分隔）',m.avoid)+'</details>';
+  modal(id?'编辑家庭成员':'添加家庭成员',fields,v=>{
+    v.name=v.name.trim();requireText(v.name,'昵称');if(v.age) positive(v.age,'年龄');
+    if(data.members.some(x=>x.id!==id&&x.name===v.name))throw Error('昵称已存在');
+    const updated={...m,...v,id:id||crypto.randomUUID()};
+    const next={...data,members:id?data.members.map(x=>x.id===id?updated:x):[...data.members,updated]};
+    if(id && m.name!==v.name) {
+      next.logs=data.logs.map(l=>l.member===m.name?{...l,member:v.name}:l);
+      next.confirmations=data.confirmations.map(c=>c.member===m.name?{...c,member:v.name}:c);
+    }
+    return next;
+  },done);
+}
+function startMeal(recipe) {
+  const open=()=>logForm(recipe);
+  if(data.members.length) open(); else memberForm(null,open);
+}
 function confirmForm() {
   const statuses=['漏记','已完整记录','未进食'];
   const member=data.members.find(m=>m.id===reportMemberId) || data.members[0];
@@ -767,13 +822,13 @@ function confirmForm() {
 }
 function download(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({version:1,data},null,2)],{type:'application/json'}));a.href=u;a.download='开饭手记-备份-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function importBackup(e){try{const b=JSON.parse(await e.target.files[0].text());if(b.version!==1||!b.data||!['members','inventory','recipes','logs','confirmations','plan'].every(k=>Array.isArray(b.data[k])))throw Error('文件格式不正确');if(b.data.extraFoods!==undefined && (!Array.isArray(b.data.extraFoods)||b.data.extraFoods.some(f=>!f||typeof f.id!=='string'||typeof f.name!=='string'||!Array.isArray(f.aliases)||!Array.isArray(f.values)||f.values.length!==7||f.values.some(v=>v!==null&&(!Number.isFinite(v)||v<0)))))throw Error('自定义食物成分无效');for(const r of b.data.recipes)if(!r.id||typeof r.name!=='string'||!Array.isArray(r.ingredients))throw Error('菜谱数据不正确');for(const l of b.data.logs)if(typeof l.date!=='string'||typeof l.food!=='string'||(l.items!==undefined&&(!Array.isArray(l.items)||!l.items.length||l.items.some(i=>!i||typeof i.food!=='string'||typeof i.unit!=='string'||!Number.isFinite(i.quantity)||i.quantity<=0))))throw Error('饮食记录不正确');b.data=migrateMenus(b.data);if(confirm('导入将替换当前资料，是否继续？建议先导出备份。')){if(!save(b.data))return;data=b.data;render();toast('备份已恢复')}}catch(err){alert('未导入：'+err.message)}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const id=b.dataset.id;switch(b.dataset.action){case'viewSteps':$('#recipe-method').focus({preventScroll:true});$('#recipe-method').scrollIntoView({block:'start'});break;case'openRecipe':if(b.tagName==='A'){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault()}openRecipe(id);break;case'backRecipe':if(history.state?.fromList)history.back();else go('recipes');break;case'go':go(id);break;case'category':filter=id;render();break;case'addInventory':inventoryForm();break;case'editInventory':inventoryForm(id);break;case'deleteInventory':if(confirm('删除这批食材？')){data.inventory=data.inventory.filter(x=>x.id!==id);save();render()}break;case'plan':changeMenu(dayMenu().includes(id)?dayMenu().filter(x=>x!==id):[...dayMenu(),id]);break;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const id=b.dataset.id;switch(b.dataset.action){case'viewSteps':$('#recipe-method').focus({preventScroll:true});$('#recipe-method').scrollIntoView({block:'start'});break;case'openRecipe':if(b.tagName==='A'){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault()}openRecipe(id);break;case'backRecipe':if(history.state?.fromList)history.back();else go('recipes');break;case'go':go(id);break;case'clearRecipeFilters':search='';filter='all';render();$('#search')?.focus();break;case'category':filter=id;render();break;case'addInventory':inventoryForm();break;case'editInventory':inventoryForm(id);break;case'deleteInventory':if(confirm('删除这批食材？')){data.inventory=data.inventory.filter(x=>x.id!==id);save();render()}break;case'plan':changeMenu(dayMenu().includes(id)?dayMenu().filter(x=>x!==id):[...dayMenu(),id]);break;
 case'copyMenu':changeMenu([...dayMenu(),...menuRecipes(previousMenuDay()).map(r=>r.id)]);break;
 case'diners':dinerForm();break;
 case'logMenu':logMenuForm();break;
 case'cook':cookForm(id);break;
 case'fixLog':openIssueLog(id,Number(b.dataset.item),b.dataset.focus,Number(b.dataset.material));break;
-case'addFoodEntry':addFoodEntry();break;case'editLog':logForm(null,data.logs.find(l=>l.id===id));break;case'addLog':if(!data.members.length){toast('请先添加家庭成员');break}logForm();break;case'logRecipe':logForm(data.recipes.find(x=>x.id===id));break;case'deleteLog':if(confirm('删除这条饮食记录？')){data.logs=data.logs.filter(l=>l.id!==id);save();render()}break;case'addRecipe':recipeForm();break;case'editRecipe':recipeForm(id);break;case'editMember':memberForm(id);break;case'addMember':memberForm();break;case'confirmDay':confirmForm();break;case'export':download();break;case'import':$('#backup-file').click();break}});
+case'addFoodEntry':addFoodEntry();break;case'editLog':logForm(null,data.logs.find(l=>l.id===id));break;case'addLog':startMeal();break;case'logRecipe':startMeal(data.recipes.find(x=>x.id===id));break;case'deleteLog':if(confirm('删除这条饮食记录？')){data.logs=data.logs.filter(l=>l.id!==id);save();render()}break;case'addRecipe':recipeForm();break;case'editRecipe':recipeForm(id);break;case'editMember':memberForm(id);break;case'addMember':memberForm();break;case'confirmDay':confirmForm();break;case'export':download();break;case'import':$('#backup-file').click();break}});
 if (!data.menus) { data=migrateMenus(data); if(Object.keys(data.menus).length) save(data); }
 restoreRoute();
 function refreshDay() {
