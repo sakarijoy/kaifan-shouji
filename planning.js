@@ -49,8 +49,12 @@ function unitMeasure(unit) {
 function comparable(item,lot) {
   const unit=unitMeasure(item.unit);
   if (!unit.type || unit.type!==unitMeasure(lot.unit).type) return false;
-  if(unit.type==='克' && item.state && lot.state && item.state!==lot.state) return false;
-  return true;
+  if(unit.type!=='克') return true;
+  const weightState=state=>['其他','待核对'].includes(state)?'':String(state||'').trim();
+  const need=weightState(item.state), stock=weightState(lot.state);
+  if(need===stock) return true;
+  // Unqualified recipe weights can use weighed raw edible stock directly.
+  return !need && stock==='生重可食部';
 }
 // Allocate each inventory batch only once, even when several dishes use the same ingredient.
 function stockEstimate(ingredients) {
