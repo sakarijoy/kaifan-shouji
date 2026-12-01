@@ -497,3 +497,17 @@ main > header, #page-heading { flex: none; }
 .journal-day h2 small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .recipe-grid > .empty { grid-column: 1 / -1; }
 .recipe-grid > .empty button { display: block; margin: 8px auto 0; }
+
+@media (max-width: 850px), (pointer: coarse) {
+  /* Small form text triggers focus zoom in mobile Safari. */
+  body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: max(16px, 1rem);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  .editor-name input[name="name"] { font-size: max(20px, 1rem); }
+  #fields :is(label, fieldset), .editor-content label, .toolbar, .menu-controls label {
+    min-inline-size: 0;
+  }
+}
