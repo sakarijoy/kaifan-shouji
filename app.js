@@ -105,8 +105,8 @@ function matchInfo(match) {
 }
 
 const defaultPhotos = new Map([
-  ['C001','assets/recipe-1.jpg'], ['C002','assets/recipe-2.jpg'],
-  ['C003','assets/recipe-3.jpg'], ['C004','assets/recipe-4.jpg']
+  ['C001','assets/recipe-1.jpg?v=261444824a23da8d'], ['C002','assets/recipe-2.jpg?v=d7eab4a5a327240b'],
+  ['C003','assets/recipe-3.jpg?v=fd3ca0fa5c819588'], ['C004','assets/recipe-4.jpg?v=a624092c4b2bdd16']
 ]);
 
 function cover(recipe, showCaption = true) {
