@@ -209,7 +209,7 @@ dialog { --dialog-radius: 22px; border-radius: var(--dialog-radius); }
 #form > :not(#fields) { flex: none; }
 #form > #fields {
   min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding: 3px; margin-inline: -3px; scrollbar-width: thin;
+  padding: 3px; margin-inline: -3px;
 }
 #form > button[type=submit] { align-self: flex-start; margin-top: 10px; }
 #form-error:empty { display: none; }
@@ -478,3 +478,6 @@ body[data-page="home"] .custom-photo { background: var(--paper); }
 .serving-line span { overflow-wrap: anywhere; }
 .conversion-issues .issue-link { display: grid; text-align: left; width: 100%; gap: 2px; margin: 4px 0; }
 .issue-link small { color: var(--muted); font-weight: 400; }
+
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
