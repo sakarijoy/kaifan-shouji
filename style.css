@@ -481,3 +481,14 @@ body[data-page="home"] .custom-photo { background: var(--paper); }
 
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
+
+body { height: 100vh; height: 100dvh; overflow: hidden; }
+main { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+main > header, #page-heading { flex: none; }
+#app { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; }
+#app:focus-visible { outline: 2px solid var(--edge); outline-offset: 2px; }
+@media (max-width: 850px) {
+  body { display: flex; flex-direction: column; }
+  body > aside { flex: none; }
+  main { height: auto; flex: 1; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}

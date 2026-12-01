@@ -27,11 +27,11 @@ function go(p) {
   detailId = '';
   history.replaceState({page, search, filter}, '', location.href.split('#')[0]);
   render();
-  window.scrollTo(0, 0);
+  $('#app').scrollTo(0, 0);
 }
 
 function openRecipe(id) {
-  history.replaceState({page, search, filter, scroll: window.scrollY, trigger: id}, '');
+  history.replaceState({page, search, filter, scroll: $('#app').scrollTop, trigger: id}, '');
   history.pushState({fromList: true}, '', '#recipe/' + encodeURIComponent(id));
   restoreRoute();
 }
@@ -52,7 +52,7 @@ function restoreRoute() {
   const trigger = Array.from(document.querySelectorAll('[data-action="openRecipe"]')).find(b => b.dataset.id === state.trigger);
   const target = recipe ? $('#recipe-title') : trigger;
   target?.focus({preventScroll: true});
-  window.scrollTo(0, recipe ? 0 : state.scroll || 0);
+  $('#app').scrollTo(0, recipe ? 0 : state.scroll || 0);
 }
 window.addEventListener('popstate', restoreRoute);
 history.scrollRestoration = 'manual';
@@ -224,7 +224,7 @@ function render(){
  if(page==='report'){html=reportView()}
  if(page==='members'){html=heading('家庭与数据')+`<div class="grid member-list">${data.members.map(memberCard).join('')}</div><div class="toolbar">${btn('添加成员','addMember')}${btn(names.logs,'go','logs')}${btn('冰箱屏预览','go','screen')}${btn('补充食物成分','addFoodEntry')}</div><section class="card"><h2>备份与恢复</h2><p>数据保存在当前浏览器，换设备前请导出备份。</p><div class="toolbar">${btn('导出全部资料','export','','primary')}${btn('导入备份','import')}</div><input type="file" id="backup-file" class="file" accept="application/json,.json"></section>`}
  if(page==='screen'){html=heading('冰箱屏预览')+`<div class="screen"><h2>开饭手记 <small>${date()}</small></h2><div class="grid"><section><h3>今日菜单</h3>${menuRecipes(date()).map(r=>`<p>${esc(r.name)}</p>`).join('')||'<p>今日菜单待安排</p>'}</section><section><h3>家中食材</h3>${data.inventory.slice(0,5).map(i=>`<p>${esc(i.name)} ${i.quantity}${esc(i.unit)}</p>`).join('')||'<p>库存待补充</p>'}</section></div><hr><p>饮食记录 ${data.logs.filter(l=>l.date===date()).length} 条</p></div>`}
- $('#app').innerHTML=html; document.body.dataset.page=page; $('#home-search')?.addEventListener('submit',e=>{e.preventDefault();const q=new FormData(e.target).get('query');page='recipes';filter='all';search=String(q||'');render();window.scrollTo(0,0)});
+ $('#app').innerHTML=html; const title=$("#app > .page-title, #app > .back-link"); $("#page-heading").replaceChildren(...(title ? [title] : [])); document.body.dataset.page=page; $('#home-search')?.addEventListener('submit',e=>{e.preventDefault();const q=new FormData(e.target).get('query');page='recipes';filter='all';search=String(q||'');render();$('#app').scrollTo(0,0)});
  $('#search')?.addEventListener('input',e=>{let pos=e.target.selectionStart;search=e.target.value;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)});
  $('#menu-date')?.addEventListener('change',e=>{if(e.target.value){selectedMenuDate=e.target.value===date()?'':e.target.value;render()}});
  $('#recipe-filter')?.addEventListener('change',e=>{filter=e.target.value;render()});
