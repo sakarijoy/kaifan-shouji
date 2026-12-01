@@ -844,3 +844,36 @@ function refreshDay() {
 document.addEventListener('visibilitychange',refreshDay);
 window.addEventListener('focus',refreshDay);
 setInterval(refreshDay,60000);
+
+// iOS can shrink only the visual viewport while Android can resize the layout itself.
+function keepFieldVisible() {
+  const field=document.activeElement, view=window.visualViewport, root=document.documentElement;
+  const editing=field?.matches('textarea, input:not([type=radio]):not([type=checkbox]):not([type=file]), select') &&
+    matchMedia('(max-width:850px), (pointer:coarse)').matches;
+  const overlay=editing && view && Math.abs(view.scale-1)<0.02 && root.clientHeight-view.height>80;
+  root.toggleAttribute('data-keyboard-overlay',Boolean(overlay));
+  if (overlay) {
+    root.style.setProperty('--keyboard-top',view.offsetTop+'px');
+    root.style.setProperty('--keyboard-height',view.height+'px');
+    root.style.setProperty('--keyboard-bottom',(view.offsetTop+view.height)+'px');
+  }
+  if (!editing || (view && Math.abs(view.scale-1)>0.02)) return;
+  const area=field.closest('#fields, .editor-content, #app');
+  if (!area) return;
+  const box=area.getBoundingClientRect(), bounds=field.getBoundingClientRect();
+  const top=Math.max(box.top,view?.offsetTop || 0)+6;
+  const bottom=Math.min(box.bottom,view ? view.offsetTop+view.height : innerHeight)-6;
+  if (bottom<=top) return;
+  if (bounds.top<top || (bounds.bottom>bottom && bounds.height>bottom-top)) area.scrollTop+=bounds.top-top;
+  else if (bounds.bottom>bottom) area.scrollTop+=bounds.bottom-bottom;
+}
+let fieldFrame=0;
+function scheduleFieldCheck() {
+  cancelAnimationFrame(fieldFrame);
+  fieldFrame=requestAnimationFrame(keepFieldVisible);
+}
+document.addEventListener('focusin',scheduleFieldCheck);
+document.addEventListener('focusout',scheduleFieldCheck);
+window.addEventListener('resize',scheduleFieldCheck);
+window.visualViewport?.addEventListener('resize',scheduleFieldCheck);
+window.visualViewport?.addEventListener('scroll',scheduleFieldCheck);

@@ -1,5 +1,27 @@
 (() => {
   const current = document.querySelector('meta[name="app-release"]').content;
+  if ('serviceWorker' in navigator) {
+    const badge = document.querySelector('.save-indicator');
+    let ready = false;
+    function showAvailability() {
+      if (ready && badge) badge.textContent = navigator.onLine ? '可离线打开' : '离线使用中';
+    }
+    async function prepareOffline() {
+      try {
+        if ((await navigator.serviceWorker.getRegistration())?.active) {
+          ready = true;
+          showAvailability();
+        }
+        await navigator.serviceWorker.register('sw.js?v='+current, {updateViaCache:'none'});
+        await navigator.serviceWorker.ready;
+        ready = true;
+        showAvailability();
+      } catch { /* The online app still works if offline storage is unavailable. */ }
+    }
+    prepareOffline();
+    window.addEventListener('online', () => { if (!ready) prepareOffline(); else showAvailability(); });
+    window.addEventListener('offline', showAvailability);
+  }
   let pending = '', checking = false, navigating = false;
 
   function applyUpdate() {

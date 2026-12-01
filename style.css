@@ -498,6 +498,15 @@ main > header, #page-heading { flex: none; }
 .recipe-grid > .empty { grid-column: 1 / -1; }
 .recipe-grid > .empty button { display: block; margin: 8px auto 0; }
 
+input:focus, textarea:focus, select:focus, .home-search:focus-within { outline: none; }
+html[data-keyboard-overlay] body { height: var(--keyboard-bottom); }
+html[data-keyboard-overlay] dialog[open] {
+  top: calc(var(--keyboard-top) + 8px); bottom: auto; margin: 0 auto;
+  max-height: calc(var(--keyboard-height) - 16px);
+}
+html[data-keyboard-overlay] #modal #form { max-height: calc(var(--keyboard-height) - 18px); }
+html[data-keyboard-overlay] #recipe-editor-form { height: min(620px, calc(var(--keyboard-height) - 18px)); }
+
 @media (max-width: 850px), (pointer: coarse) {
   /* Small form text triggers focus zoom in mobile Safari. */
   body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
